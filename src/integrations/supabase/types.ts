@@ -120,6 +120,45 @@ export type Database = {
         }
         Relationships: []
       }
+      certifications: {
+        Row: {
+          id: string
+          user_id: string
+          name: string
+          issuing_org: string
+          issue_month: number
+          issue_year: number
+          expiry_month: number | null
+          expiry_year: number | null
+          credential_url: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          name: string
+          issuing_org: string
+          issue_month: number
+          issue_year: number
+          expiry_month?: number | null
+          expiry_year?: number | null
+          credential_url?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          name?: string
+          issuing_org?: string
+          issue_month?: number
+          issue_year?: number
+          expiry_month?: number | null
+          expiry_year?: number | null
+          credential_url?: string | null
+          created_at?: string
+        }
+        Relationships: []
+      }
       company_profiles: {
         Row: {
           company_name: string
@@ -128,6 +167,7 @@ export type Database = {
           industry: string | null
           location: string | null
           logo_url: string | null
+          recruiter_status: string
           updated_at: string
           user_id: string
           verified: boolean
@@ -140,6 +180,7 @@ export type Database = {
           industry?: string | null
           location?: string | null
           logo_url?: string | null
+          recruiter_status?: string
           updated_at?: string
           user_id: string
           verified?: boolean
@@ -152,10 +193,35 @@ export type Database = {
           industry?: string | null
           location?: string | null
           logo_url?: string | null
+          recruiter_status?: string
           updated_at?: string
           user_id?: string
           verified?: boolean
           website?: string | null
+        }
+        Relationships: []
+      }
+      company_verification_requests: {
+        Row: {
+          id: string
+          company_id: string
+          status: string
+          requested_at: string
+          approved_at: string | null
+        }
+        Insert: {
+          id?: string
+          company_id: string
+          status?: string
+          requested_at?: string
+          approved_at?: string | null
+        }
+        Update: {
+          id?: string
+          company_id?: string
+          status?: string
+          requested_at?: string
+          approved_at?: string | null
         }
         Relationships: []
       }
@@ -269,6 +335,9 @@ export type Database = {
       messages: {
         Row: {
           application_id: string
+          attachment_name: string | null
+          attachment_size: number | null
+          attachment_url: string | null
           body: string
           created_at: string
           id: string
@@ -277,6 +346,9 @@ export type Database = {
         }
         Insert: {
           application_id: string
+          attachment_name?: string | null
+          attachment_size?: number | null
+          attachment_url?: string | null
           body: string
           created_at?: string
           id?: string
@@ -285,6 +357,9 @@ export type Database = {
         }
         Update: {
           application_id?: string
+          attachment_name?: string | null
+          attachment_size?: number | null
+          attachment_url?: string | null
           body?: string
           created_at?: string
           id?: string
@@ -300,6 +375,158 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      portfolio_links: {
+        Row: {
+          id: string
+          user_id: string
+          url: string
+          label: string
+          sort_order: number
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          url: string
+          label: string
+          sort_order?: number
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          url?: string
+          label?: string
+          sort_order?: number
+          created_at?: string
+        }
+        Relationships: []
+      }
+      recruiter_notes: {
+        Row: {
+          id: string
+          application_id: string
+          author_id: string
+          body: string
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          application_id: string
+          author_id: string
+          body: string
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          application_id?: string
+          author_id?: string
+          body?: string
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recruiter_notes_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "applications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      saved_searches: {
+        Row: {
+          id: string
+          user_id: string
+          filters: Json
+          label: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          filters?: Json
+          label?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          filters?: Json
+          label?: string | null
+          created_at?: string
+        }
+        Relationships: []
+      }
+      student_skills: {
+        Row: {
+          id: string
+          user_id: string
+          skill_name: string
+          proficiency: string
+          sort_order: number
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          skill_name: string
+          proficiency: string
+          sort_order?: number
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          skill_name?: string
+          proficiency?: string
+          sort_order?: number
+        }
+        Relationships: []
+      }
+      work_experience: {
+        Row: {
+          id: string
+          user_id: string
+          company_name: string
+          job_title: string
+          start_month: number
+          start_year: number
+          end_month: number | null
+          end_year: number | null
+          is_current: boolean
+          description: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          company_name: string
+          job_title: string
+          start_month: number
+          start_year: number
+          end_month?: number | null
+          end_year?: number | null
+          is_current?: boolean
+          description?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          company_name?: string
+          job_title?: string
+          start_month?: number
+          start_year?: number
+          end_month?: number | null
+          end_year?: number | null
+          is_current?: boolean
+          description?: string | null
+          created_at?: string
+        }
+        Relationships: []
       }
       notifications: {
         Row: {
@@ -422,6 +649,7 @@ export type Database = {
           created_at: string
           education: string | null
           experience_level: Database["public"]["Enums"]["experience_level"]
+          global_ats_score: number | null
           headline: string | null
           location: string | null
           open_to_work: boolean
@@ -440,6 +668,7 @@ export type Database = {
           created_at?: string
           education?: string | null
           experience_level?: Database["public"]["Enums"]["experience_level"]
+          global_ats_score?: number | null
           headline?: string | null
           location?: string | null
           open_to_work?: boolean
@@ -458,6 +687,7 @@ export type Database = {
           created_at?: string
           education?: string | null
           experience_level?: Database["public"]["Enums"]["experience_level"]
+          global_ats_score?: number | null
           headline?: string | null
           location?: string | null
           open_to_work?: boolean
@@ -523,6 +753,7 @@ export type Database = {
         | "interview"
         | "accepted"
         | "rejected"
+        | "withdrawn"
       experience_level: "entry" | "junior" | "mid" | "senior"
       interview_status: "scheduled" | "completed" | "cancelled"
       interview_type: "online" | "onsite"
@@ -662,6 +893,7 @@ export const Constants = {
         "interview",
         "accepted",
         "rejected",
+        "withdrawn",
       ],
       experience_level: ["entry", "junior", "mid", "senior"],
       interview_status: ["scheduled", "completed", "cancelled"],

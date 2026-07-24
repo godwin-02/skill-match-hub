@@ -66,7 +66,8 @@ export const ProtectedRoute = ({ children, requireRole }: Props) => {
 
   // Role mismatch — only redirect when we actually know the role
   if (requireRole && role !== null && role !== requireRole) {
-    if (role === "admin") return <>{children}</>;
+    // Admin can see the admin panel; redirect everything else to admin dashboard
+    if (role === "admin") return <Navigate to="/admin/dashboard" replace />;
     return <Navigate to={role === "company" ? "/company" : "/student"} replace />;
   }
 

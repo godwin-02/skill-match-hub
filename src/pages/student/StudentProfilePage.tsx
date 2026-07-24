@@ -12,9 +12,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "@/hooks/use-toast";
-import { Loader2, Save, Upload, FileText, CheckCircle2, Camera, Share2, BadgeCheck, Sparkles, AlertCircle, TrendingUp } from "lucide-react";
+import { Loader2, Save, Upload, FileText, CheckCircle2, Camera, Share2, BadgeCheck, Sparkles, AlertCircle, TrendingUp, Wand2 } from "lucide-react";
 import { extractPdfText } from "@/lib/pdfText";
 import { scoreResume, type ResumeScoreResult } from "@/lib/resumeScore";
+import { parseResume } from "@/lib/parseResume";
 
 type Level = "entry" | "junior" | "mid" | "senior";
 
@@ -42,6 +43,8 @@ const StudentProfilePage = () => {
   const [openToWork, setOpenToWork] = useState(false);
   const [atsResult, setAtsResult] = useState<ResumeScoreResult | null>(null);
   const [scoring, setScoring] = useState(false);
+  const [parsedPreview, setParsedPreview] = useState<ReturnType<typeof parseResume> | null>(null);
+  const [showParsed, setShowParsed] = useState(false);
 
   useEffect(() => {
     if (!user) return;
@@ -135,6 +138,20 @@ const StudentProfilePage = () => {
     }, 100);
   };
 
+  const applyParsed = () => {
+    if (!parsedPreview) return;
+    if (!fullName && parsedPreview.name) setFullName(parsedPreview.name);
+    if (!headline && parsedPreview.headline) setHeadline(parsedPreview.headline);
+    if (!bio && parsedPreview.bio) setBio(parsedPreview.bio);
+    if (!location && parsedPreview.location) setLocation(parsedPreview.location);
+    if (!phone && parsedPreview.phone) setPhone(parsedPreview.phone);
+    if (!education && parsedPreview.education) setEducation(parsedPreview.education);
+    if (skills.length === 0 && parsedPreview.skills.length > 0) setSkills(parsedPreview.skills);
+    if (!projects && parsedPreview.projects.length > 0) setProjects(parsedPreview.projects.join("\n\n"));
+    setShowParsed(false);
+    toast({ title: "Profile auto-filled ✨", description: "Review and save the extracted details." });
+  };
+
   const onUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file || !user) return;
@@ -158,7 +175,13 @@ const StudentProfilePage = () => {
       if (updErr) throw updErr;
       setResumeUrl(path);
       setResumeText(text);
-      toast({ title: "Resume uploaded ✨", description: "We extracted the text for AI matching." });
+
+      // Auto-parse and offer to fill profile fields
+      const parsed = parseResume(text);
+      setParsedPreview(parsed);
+      setShowParsed(true);
+
+      toast({ title: "Resume uploaded ✨", description: "We extracted your info — review the suggestions below." });
       runAtsScore(text);
     } catch (err: any) {
       toast({ title: "Upload failed", description: err.message, variant: "destructive" });
@@ -270,6 +293,35 @@ const StudentProfilePage = () => {
               {resumeUrl ? "Replace" : "Upload"}
             </Button>
           </div>
+
+          {/* Auto-fill banner — shown after upload */}
+          {showParsed && parsedPreview && (
+            <div className="mt-4 p-4 rounded-xl bg-primary/5 border border-primary/20 space-y-3">
+              <div className="flex items-center gap-2">
+                <Wand2 className="h-4 w-4 text-primary shrink-0"/>
+                <span className="font-semibold text-sm">Resume parsed — auto-fill your profile?</span>
+              </div>
+              <div className="grid sm:grid-cols-2 gap-x-6 gap-y-1 text-xs text-muted-foreground">
+                {parsedPreview.name && <div><span className="font-medium text-foreground">Name:</span> {parsedPreview.name}</div>}
+                {parsedPreview.email && <div><span className="font-medium text-foreground">Email:</span> {parsedPreview.email}</div>}
+                {parsedPreview.headline && <div><span className="font-medium text-foreground">Headline:</span> {parsedPreview.headline.slice(0, 60)}{parsedPreview.headline.length > 60 ? "…" : ""}</div>}
+                {parsedPreview.location && <div><span className="font-medium text-foreground">Location:</span> {parsedPreview.location}</div>}
+                {parsedPreview.phone && <div><span className="font-medium text-foreground">Phone:</span> {parsedPreview.phone}</div>}
+                {parsedPreview.education && <div><span className="font-medium text-foreground">Education:</span> {parsedPreview.education.slice(0, 60)}{parsedPreview.education.length > 60 ? "…" : ""}</div>}
+                {parsedPreview.linkedin && <div><span className="font-medium text-foreground">LinkedIn:</span> {parsedPreview.linkedin.replace("https://linkedin.com/in/", "")}</div>}
+                {parsedPreview.github && <div><span className="font-medium text-foreground">GitHub:</span> {parsedPreview.github.replace("https://github.com/", "")}</div>}
+                {parsedPreview.bio && <div className="sm:col-span-2"><span className="font-medium text-foreground">Summary:</span> {parsedPreview.bio.slice(0, 100)}{parsedPreview.bio.length > 100 ? "…" : ""}</div>}
+                {parsedPreview.skills.length > 0 && <div className="sm:col-span-2"><span className="font-medium text-foreground">Skills ({parsedPreview.skills.length}):</span> {parsedPreview.skills.slice(0, 8).join(", ")}{parsedPreview.skills.length > 8 ? ` +${parsedPreview.skills.length - 8} more` : ""}</div>}
+              </div>
+              <div className="flex gap-2">
+                <Button size="sm" onClick={applyParsed} className="gap-1.5 gradient-primary text-primary-foreground border-0">
+                  <Wand2 className="h-3.5 w-3.5"/>Apply to profile
+                </Button>
+                <Button size="sm" variant="ghost" onClick={() => setShowParsed(false)}>Dismiss</Button>
+              </div>
+              <p className="text-xs text-muted-foreground">Only empty fields will be filled. You can edit everything before saving.</p>
+            </div>
+          )}
 
           {/* ATS Score Section */}
           <div className="mt-5 pt-5 border-t border-border">

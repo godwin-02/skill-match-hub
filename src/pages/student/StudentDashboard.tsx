@@ -11,9 +11,19 @@ import { computeMatchScore, type StudentMatchInput, type ExperienceLevel } from 
 import { computeStudentCompleteness, type CompletenessField } from "@/lib/profileCompleteness";
 import { Briefcase, FileText, Sparkles, TrendingUp, ArrowRight, AlertCircle, Loader2 } from "lucide-react";
 
+function getGreeting(name: string): string {
+  const hour = new Date().getHours();
+  const first = name?.split(" ")[0] || "";
+  if (hour >= 5 && hour < 12) return `Good morning${first ? `, ${first}` : ""} 👋`;
+  if (hour >= 12 && hour < 17) return `Good afternoon${first ? `, ${first}` : ""} 👋`;
+  if (hour >= 17 && hour < 21) return `Good evening${first ? `, ${first}` : ""} 👋`;
+  return `Hi${first ? `, ${first}` : ""} 👋`;
+}
+
 const StudentDashboard = () => {
   const { user } = useAuth();
   const [loading, setLoading] = useState(true);
+  const [fullName, setFullName] = useState("");
   const [student, setStudent] = useState<StudentMatchInput | null>(null);
   const [completeness, setCompleteness] = useState<{ percent: number; fields: CompletenessField[] }>({ percent: 0, fields: [] });
   const [profileEmpty, setProfileEmpty] = useState(false);
@@ -36,6 +46,7 @@ const StudentDashboard = () => {
         location: sp?.location ?? null,
       };
       setStudent(s);
+      setFullName(prof?.full_name ?? "");
       setCompleteness(
         computeStudentCompleteness({
           full_name: prof?.full_name,
@@ -79,23 +90,23 @@ const StudentDashboard = () => {
     <AppShell>
       <div className="space-y-8">
         <div>
-          <h1 className="font-display text-4xl font-bold">Hey there 👋</h1>
+          <h1 className="font-display text-3xl sm:text-4xl font-bold">{getGreeting(fullName)}</h1>
           <p className="text-muted-foreground">Here are your top job matches today.</p>
         </div>
 
         {profileEmpty && (
-          <Card className="p-5 border-2 border-warning/50 bg-warning/10 flex items-start gap-4">
+          <Card className="p-4 sm:p-5 border-2 border-warning/50 bg-warning/10 flex items-start gap-3 sm:gap-4">
             <AlertCircle className="h-5 w-5 text-warning-foreground shrink-0 mt-0.5"/>
-            <div className="flex-1">
+            <div className="flex-1 min-w-0">
               <div className="font-semibold mb-1">Add your skills to unlock matching</div>
               <div className="text-sm text-muted-foreground">Without skills, every job shows a 0% match.</div>
             </div>
-            <Button asChild size="sm"><Link to="/profile">Complete profile</Link></Button>
+            <Button asChild size="sm" className="shrink-0"><Link to="/profile">Complete profile</Link></Button>
           </Card>
         )}
 
         <div className="grid lg:grid-cols-3 gap-4">
-          <div className="lg:col-span-2 grid sm:grid-cols-3 gap-4">
+          <div className="lg:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-4">
             <StatCard icon={Briefcase} label="Open jobs" value={jobs.length} tone="primary"/>
             <StatCard icon={FileText} label="Applications" value={appsCount} tone="accent"/>
             <StatCard icon={TrendingUp} label="Top match" value={`${ranked[0]?.match ?? 0}%`} tone="success"/>
@@ -139,7 +150,7 @@ const StudentDashboard = () => {
                           {j.company_profiles?.company_name ?? "Company"} · {j.location ?? "Remote"}
                         </div>
                       </div>
-                      <div className="w-32 shrink-0"><MatchBar score={j.match}/></div>
+                      <div className="w-24 sm:w-32 shrink-0"><MatchBar score={j.match}/></div>
                     </div>
                   </Link>
                 );

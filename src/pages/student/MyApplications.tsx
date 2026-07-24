@@ -78,8 +78,8 @@ const MyApplications = () => {
               const logo = a.jobs?.company_profiles?.logo_url;
               const interview = interviewsByApp[a.id];
               return (
-                <Card key={a.id} className="p-5 hover:shadow-soft transition-smooth">
-                  <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+                <Card key={a.id} className="p-4 sm:p-5 hover:shadow-soft transition-smooth">
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
                     <div className="h-12 w-12 rounded-xl bg-muted/40 border border-border overflow-hidden shrink-0 flex items-center justify-center">
                       {logo ? (
                         <img src={logo} alt="" className="h-full w-full object-cover"/>
@@ -100,46 +100,48 @@ const MyApplications = () => {
                         Applied {format(new Date(a.applied_at), "MMM d, yyyy")}
                       </div>
                     </div>
-                    <div className="w-32 shrink-0">
+                    <div className="w-full sm:w-28 shrink-0">
                       <MatchBar score={a.match_score}/>
                     </div>
-                    <StatusBadge status={a.status}/>
-                    <div className="flex items-center gap-1">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="gap-1.5 h-8 px-3 text-xs border-primary/30 text-primary hover:bg-primary/5"
-                        asChild
-                      >
-                        <Link to={`/messages/${a.id}`}>
-                          <MessageSquare className="h-3.5 w-3.5" />
-                          Message
-                        </Link>
-                      </Button>
-                      <Button variant="ghost" size="icon" onClick={() => setExpanded(open ? null : a.id)} aria-label="Toggle details">
-                        {open ? <ChevronUp className="h-4 w-4"/> : <ChevronDown className="h-4 w-4"/>}
-                      </Button>
-                      <AlertDialog>
-                        <AlertDialogTrigger asChild>
-                          <Button variant="ghost" size="icon" aria-label="Withdraw" title="Withdraw">
-                            <X className="h-4 w-4 text-destructive"/>
-                          </Button>
-                        </AlertDialogTrigger>
-                        <AlertDialogContent>
-                          <AlertDialogHeader>
-                            <AlertDialogTitle>Withdraw application?</AlertDialogTitle>
-                            <AlertDialogDescription>
-                              You're about to withdraw your application for "{a.jobs?.title}". You can re-apply later if the job is still open.
-                            </AlertDialogDescription>
-                          </AlertDialogHeader>
-                          <AlertDialogFooter>
-                            <AlertDialogCancel>Keep it</AlertDialogCancel>
-                            <AlertDialogAction onClick={() => withdraw(a.id)} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
-                              Withdraw
-                            </AlertDialogAction>
-                          </AlertDialogFooter>
-                        </AlertDialogContent>
-                      </AlertDialog>
+                    <div className="flex items-center justify-between sm:justify-start gap-2 flex-wrap">
+                      <StatusBadge status={a.status}/>
+                      <div className="flex items-center gap-1 ml-auto sm:ml-0">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="gap-1.5 h-8 px-3 text-xs border-primary/30 text-primary hover:bg-primary/5"
+                          asChild
+                        >
+                          <Link to={`/messages/${a.id}`}>
+                            <MessageSquare className="h-3.5 w-3.5" />
+                            <span className="hidden sm:inline">Message</span>
+                          </Link>
+                        </Button>
+                        <Button variant="ghost" size="icon" onClick={() => setExpanded(open ? null : a.id)} aria-label="Toggle details">
+                          {open ? <ChevronUp className="h-4 w-4"/> : <ChevronDown className="h-4 w-4"/>}
+                        </Button>
+                        <AlertDialog>
+                          <AlertDialogTrigger asChild>
+                            <Button variant="ghost" size="icon" aria-label="Withdraw" title="Withdraw">
+                              <X className="h-4 w-4 text-destructive"/>
+                            </Button>
+                          </AlertDialogTrigger>
+                          <AlertDialogContent>
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>Withdraw application?</AlertDialogTitle>
+                              <AlertDialogDescription>
+                                You're about to withdraw your application for "{a.jobs?.title}". You can re-apply later if the job is still open.
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel>Keep it</AlertDialogCancel>
+                              <AlertDialogAction onClick={() => withdraw(a.id)} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+                                Withdraw
+                              </AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
+                      </div>
                     </div>
                   </div>
 

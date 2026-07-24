@@ -7,9 +7,19 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Loader2, Briefcase, Users, FileCheck, PlusCircle, ArrowRight, AlertCircle, BarChart3 } from "lucide-react";
 
+function getGreeting(name: string): string {
+  const hour = new Date().getHours();
+  const first = name?.split(" ")[0] || "";
+  if (hour >= 5 && hour < 12) return `Good morning${first ? `, ${first}` : ""} 👋`;
+  if (hour >= 12 && hour < 17) return `Good afternoon${first ? `, ${first}` : ""} 👋`;
+  if (hour >= 17 && hour < 21) return `Good evening${first ? `, ${first}` : ""} 👋`;
+  return `Hi${first ? `, ${first}` : ""} 👋`;
+}
+
 const CompanyDashboard = () => {
   const { user } = useAuth();
   const [loading, setLoading] = useState(true);
+  const [companyName, setCompanyName] = useState("");
   const [stats, setStats] = useState({ jobs: 0, openJobs: 0, applicants: 0 });
   const [profileEmpty, setProfileEmpty] = useState(false);
   const [recentJobs, setRecentJobs] = useState<any[]>([]);
@@ -33,6 +43,7 @@ const CompanyDashboard = () => {
         applicants,
       });
       setRecentJobs((jobs ?? []).slice(0, 5));
+      setCompanyName(cp?.company_name ?? "");
       setProfileEmpty(!cp?.company_name);
       setLoading(false);
     })();
@@ -45,7 +56,7 @@ const CompanyDashboard = () => {
       <div className="space-y-8">
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
           <div>
-            <h1 className="font-display text-4xl font-bold">Company dashboard</h1>
+            <h1 className="font-display text-4xl font-bold">{getGreeting(companyName)}</h1>
             <p className="text-muted-foreground">Post jobs. Find your next great hire.</p>
           </div>
           <div className="flex gap-2">

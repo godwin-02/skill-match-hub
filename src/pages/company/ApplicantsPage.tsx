@@ -71,7 +71,7 @@ const ApplicantsPage = () => {
         supabase.from("profiles").select("id, full_name, email").in("id", studentIds),
         supabase
           .from("student_profiles")
-          .select("user_id, headline, skills, education, location, experience_level, projects, bio, phone, resume_url, avatar_url")
+          .select("user_id, headline, skills, education, location, experience_level, projects, bio, phone, resume_url, avatar_url, open_to_work")
           .in("user_id", studentIds),
       ]);
       const profileMap: Record<string, any> = {};

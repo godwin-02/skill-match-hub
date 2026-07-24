@@ -10,7 +10,10 @@ import { Logo } from "@/components/Logo";
 
 const Landing = () => {
   const { user, role } = useAuth();
-  const dashHref = role === "company" ? "/company" : "/student";
+  const dashHref =
+    role === "admin" ? "/admin/dashboard" :
+    role === "company" ? "/company" :
+    "/student";
 
   return (
     <div className="min-h-screen overflow-hidden">
@@ -38,8 +41,8 @@ const Landing = () => {
       {/* HERO */}
       <section className="relative pt-32 pb-24">
         {/* Background blobs */}
-        <div aria-hidden className="absolute -top-32 -left-32 h-96 w-96 rounded-full bg-primary/30 blur-3xl animate-blob" />
-        <div aria-hidden className="absolute top-32 -right-20 h-96 w-96 rounded-full bg-accent/40 blur-3xl animate-blob" style={{ animationDelay: "5s" }}/>
+        <div aria-hidden className="absolute -top-16 -left-16 h-48 w-48 md:h-96 md:w-96 md:-top-32 md:-left-32 rounded-full bg-primary/30 blur-3xl animate-blob" />
+        <div aria-hidden className="absolute top-16 -right-10 h-48 w-48 md:h-96 md:w-96 md:top-32 md:-right-20 rounded-full bg-accent/40 blur-3xl animate-blob" style={{ animationDelay: "5s" }}/>
 
         <div className="container relative flex flex-col items-center text-center max-w-3xl mx-auto">
           <div className="space-y-7 animate-fade-up">
@@ -47,7 +50,7 @@ const Landing = () => {
               <Zap className="h-4 w-4 text-accent-foreground fill-accent" />
               Skill-based job matching for the next gen
             </div>
-            <h1 className="font-display text-5xl md:text-6xl lg:text-7xl font-bold leading-[1.05]">
+            <h1 className="font-display text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold leading-[1.05]">
               Land the job that <span className="text-gradient">actually fits</span> you.
             </h1>
             <p className="text-lg text-muted-foreground max-w-xl mx-auto">
@@ -128,7 +131,7 @@ const Landing = () => {
       {/* FOOTER */}
       <footer className="bg-muted/30 border-t border-border mt-20">
         <div className="container py-12">
-          <div className="grid md:grid-cols-4 gap-8 mb-8">
+          <div className="grid md:grid-cols-4 gap-4 sm:gap-8 mb-8">
             {/* Brand */}
             <div className="space-y-4">
               <Link to="/" className="inline-flex items-center gap-2">

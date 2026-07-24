@@ -149,6 +149,11 @@ export const CandidateCard = ({
                 {app.profiles?.full_name || "Unnamed"}
               </span>
               <InlineStatus status={app.status}/>
+              {sp?.open_to_work && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-green-50 text-green-700 border border-green-200">
+                  🟢 Open to Work
+                </span>
+              )}
             </div>
           </div>
 

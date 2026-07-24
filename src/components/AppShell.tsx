@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import {
   LayoutDashboard, Briefcase, FileText, User, Building2,
   PlusCircle, LogOut, Menu, Bookmark, BarChart3, Shield, MessagesSquare, Users,
+  BadgeCheck, Bell, Settings, BarChart2,
 } from "lucide-react";
 import {
   Sheet, SheetContent, SheetTrigger,
@@ -13,37 +14,45 @@ import { cn } from "@/lib/utils";
 import { NotificationsBell } from "@/components/NotificationsBell";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Logo } from "@/components/Logo";
+import { GlobalSearch } from "@/components/GlobalSearch";
 
-interface NavItem { to: string; label: string; icon: typeof LayoutDashboard; }
+interface NavItem { to: string; label: string; icon: typeof LayoutDashboard; end?: boolean; }
 
 const studentNav: NavItem[] = [
-  { to: "/student", label: "Dashboard", icon: LayoutDashboard },
-  { to: "/jobs", label: "Browse jobs", icon: Briefcase },
-  { to: "/saved", label: "Saved jobs", icon: Bookmark },
-  { to: "/applications", label: "My applications", icon: FileText },
-  { to: "/messages", label: "Messages", icon: MessagesSquare },
-  { to: "/profile", label: "My profile", icon: User },
+  { to: "/student",       label: "Dashboard",       icon: LayoutDashboard, end: true },
+  { to: "/jobs",          label: "Browse jobs",      icon: Briefcase,       end: true },
+  { to: "/saved",         label: "Saved jobs",       icon: Bookmark,        end: true },
+  { to: "/applications",  label: "My applications",  icon: FileText,        end: true },
+  { to: "/messages",      label: "Messages",         icon: MessagesSquare,  end: false },
+  { to: "/profile",       label: "My profile",       icon: User,            end: true },
 ];
 const companyNav: NavItem[] = [
-  { to: "/company", label: "Dashboard", icon: LayoutDashboard },
-  { to: "/company/jobs", label: "Manage jobs", icon: Briefcase },
-  { to: "/company/jobs/new", label: "Post a job", icon: PlusCircle },
-  { to: "/company/applicants", label: "All Applicants", icon: Users },
-  { to: "/messages", label: "Messages", icon: MessagesSquare },
-  { to: "/company/analytics", label: "Analytics", icon: BarChart3 },
-  { to: "/company/profile", label: "Company profile", icon: Building2 },
+  { to: "/company",             label: "Dashboard",      icon: LayoutDashboard, end: true },
+  { to: "/company/jobs",        label: "Manage jobs",    icon: Briefcase,       end: true },
+  { to: "/company/jobs/new",    label: "Post a job",     icon: PlusCircle,      end: true },
+  { to: "/company/applicants",  label: "All Applicants", icon: Users,           end: true },
+  { to: "/messages",            label: "Messages",       icon: MessagesSquare,  end: false },
+  { to: "/company/analytics",   label: "Analytics",      icon: BarChart3,       end: true },
+  { to: "/company/profile",     label: "Company profile",icon: Building2,       end: true },
 ];
 const adminNav: NavItem[] = [
-  { to: "/admin", label: "Admin panel", icon: Shield },
+  { to: "/admin/dashboard",     label: "Dashboard",      icon: LayoutDashboard, end: true },
+  { to: "/admin/users",         label: "Users",          icon: Users,           end: true },
+  { to: "/admin/companies",     label: "Companies",      icon: Building2,       end: true },
+  { to: "/admin/jobs",          label: "Jobs",           icon: Briefcase,       end: true },
+  { to: "/admin/analytics",     label: "Analytics",      icon: BarChart2,       end: true },
+  { to: "/admin/messages",      label: "Messages",       icon: MessagesSquare,  end: true },
+  { to: "/admin/notifications", label: "Notifications",  icon: Bell,            end: true },
+  { to: "/admin/settings",      label: "Settings",       icon: Settings,        end: true },
 ];
 
 const NavList = ({ items, onClick }: { items: NavItem[]; onClick?: () => void }) => (
   <nav className="flex flex-col gap-1">
-    {items.map(({ to, label, icon: Icon }) => (
+    {items.map(({ to, label, icon: Icon, end }) => (
       <NavLink
         key={to}
         to={to}
-        end
+        end={end ?? true}
         onClick={onClick}
         className={({ isActive }) =>
           cn(
@@ -101,10 +110,18 @@ export const AppShell = ({ children }: { children: ReactNode }) => {
 
       <div className="flex-1 flex flex-col min-w-0">
         <header className="flex items-center justify-between p-4 border-b border-border bg-background/80 backdrop-blur-xl sticky top-0 z-40">
-          <Link to="/" className="flex items-center gap-2 lg:invisible">
+          <Link to="/" className="flex items-center gap-2 lg:invisible shrink-0">
             <Logo size={32} />
           </Link>
-          <div className="flex items-center gap-1">
+          {/* Global search — visible for student and admin only */}
+          {role !== "company" && (
+            <div className="flex-1 flex justify-center px-2 sm:px-4 max-w-lg mx-auto min-w-0">
+              <GlobalSearch />
+            </div>
+          )}
+          {/* Spacer for company so right-side icons stay aligned */}
+          {role === "company" && <div className="flex-1" />}
+          <div className="flex items-center gap-1 shrink-0">
             <ThemeToggle />
             <NotificationsBell />
             <Sheet>

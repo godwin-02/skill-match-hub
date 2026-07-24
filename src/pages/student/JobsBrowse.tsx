@@ -108,7 +108,7 @@ const JobsBrowse = () => {
     <AppShell>
       <div className="space-y-6">
         <div>
-          <h1 className="font-display text-4xl font-bold">Browse jobs</h1>
+          <h1 className="font-display text-3xl sm:text-4xl font-bold">Browse jobs</h1>
           <p className="text-muted-foreground">{ranked.length} of {jobs.length} jobs · sorted by your match</p>
         </div>
 
@@ -132,7 +132,7 @@ const JobsBrowse = () => {
           </Card>
         )}
 
-        <div className="flex gap-2 max-w-2xl">
+        <div className="flex gap-2">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"/>
             <Input
@@ -142,8 +142,8 @@ const JobsBrowse = () => {
               className="pl-10 h-11"
             />
           </div>
-          <Button variant="outline" className="h-11 gap-2 relative" onClick={() => setShowFilters((v) => !v)}>
-            <SlidersHorizontal className="h-4 w-4"/>Filters
+          <Button variant="outline" className="h-11 gap-2 relative shrink-0" onClick={() => setShowFilters((v) => !v)}>
+            <SlidersHorizontal className="h-4 w-4"/><span className="hidden sm:inline">Filters</span>
             {activeFilters > 0 && (
               <span className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-primary text-primary-foreground text-[10px] font-bold flex items-center justify-center">
                 {activeFilters}
@@ -153,7 +153,7 @@ const JobsBrowse = () => {
         </div>
 
         {showFilters && (
-          <Card className="p-4 grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <Card className="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div>
               <div className="text-xs font-medium text-muted-foreground mb-1.5">Work mode</div>
               <Select value={workMode} onValueChange={setWorkMode}>

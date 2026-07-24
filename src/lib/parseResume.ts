@@ -3,13 +3,18 @@
 
 export interface ParsedResume {
   name: string;
+  email: string;
+  phone: string;
+  location: string;
+  headline: string;
+  bio: string;          // professional summary / objective
   skills: string[];
   education: string;
-  experience: string;
+  experience: string;   // raw experience section text
   projects: string[];
-  headline: string;
-  location: string;
-  phone: string;
+  linkedin: string;
+  github: string;
+  portfolio: string;
 }
 
 // ── Text utilities ────────────────────────────────────────────────────────────
@@ -33,7 +38,6 @@ const titleCase = (w: string) => w.charAt(0).toUpperCase() + w.slice(1).toLowerC
 // ── Normalise a skill string ──────────────────────────────────────────────────
 function normaliseSkill(raw: string): string {
   const s = clean(raw);
-  // Preserve known casing
   const CASING: Record<string, string> = {
     "javascript": "JavaScript", "typescript": "TypeScript", "python": "Python",
     "java": "Java", "c++": "C++", "c#": "C#", "go": "Go", "rust": "Rust",
@@ -83,7 +87,6 @@ export function mergeSkills(existing: string[], incoming: string[]): string[] {
 
 // ── Comprehensive skill keyword list ─────────────────────────────────────────
 const SKILL_PATTERNS: [RegExp, string][] = [
-  // Languages
   [/\bjavascript\b|\bjs\b/i, "JavaScript"],
   [/\btypescript\b|\bts\b/i, "TypeScript"],
   [/\bpython\b/i, "Python"],
@@ -97,9 +100,7 @@ const SKILL_PATTERNS: [RegExp, string][] = [
   [/\bphp\b/i, "PHP"],
   [/\bruby\b/i, "Ruby"],
   [/\bscala\b/i, "Scala"],
-  [/\br\b(?= |,|;|\n)/i, "R"],
   [/\bmatlab\b/i, "MATLAB"],
-  // Frontend
   [/\breact(?:\.js)?\b/i, "React"],
   [/\bvue(?:\.js)?\b/i, "Vue.js"],
   [/\bangular\b/i, "Angular"],
@@ -113,7 +114,6 @@ const SKILL_PATTERNS: [RegExp, string][] = [
   [/\bbootstrap\b/i, "Bootstrap"],
   [/\bmaterial.?ui\b|\bmui\b/i, "Material UI"],
   [/\bjquery\b/i, "jQuery"],
-  // Backend
   [/\bnode(?:\.js)?\b/i, "Node.js"],
   [/\bexpress(?:\.js)?\b/i, "Express"],
   [/\bfastapi\b/i, "FastAPI"],
@@ -124,7 +124,6 @@ const SKILL_PATTERNS: [RegExp, string][] = [
   [/\brails\b|\bruby on rails\b/i, "Ruby on Rails"],
   [/\basp\.net\b/i, "ASP.NET"],
   [/\bnestjs\b/i, "NestJS"],
-  // Databases
   [/\bsql\b(?! server)/i, "SQL"],
   [/\bmysql\b/i, "MySQL"],
   [/\bpostgres(?:ql)?\b/i, "PostgreSQL"],
@@ -136,7 +135,6 @@ const SKILL_PATTERNS: [RegExp, string][] = [
   [/\boracle\b/i, "Oracle DB"],
   [/\bcassandra\b/i, "Cassandra"],
   [/\belasticsearch\b/i, "Elasticsearch"],
-  // Cloud & DevOps
   [/\baws\b|\bamazon web services\b/i, "AWS"],
   [/\bgcp\b|\bgoogle cloud\b/i, "GCP"],
   [/\bazure\b/i, "Azure"],
@@ -149,12 +147,10 @@ const SKILL_PATTERNS: [RegExp, string][] = [
   [/\bgit\b/i, "Git"],
   [/\blinux\b/i, "Linux"],
   [/\bbash\b|\bshell script/i, "Bash"],
-  // APIs
   [/\brest(?:ful)?\s*api\b/i, "REST API"],
   [/\bgraphql\b/i, "GraphQL"],
   [/\bgrpc\b/i, "gRPC"],
   [/\bwebsocket\b/i, "WebSocket"],
-  // ML / Data
   [/\bmachine learning\b|\bml\b(?= |,)/i, "Machine Learning"],
   [/\bdeep learning\b/i, "Deep Learning"],
   [/\btensorflow\b/i, "TensorFlow"],
@@ -165,28 +161,23 @@ const SKILL_PATTERNS: [RegExp, string][] = [
   [/\bopencv\b/i, "OpenCV"],
   [/\bnlp\b|\bnatural language processing\b/i, "NLP"],
   [/\bllm\b|\blarge language model/i, "LLM"],
-  // Design
   [/\bfigma\b/i, "Figma"],
   [/\bphotoshop\b/i, "Photoshop"],
   [/\billustrator\b/i, "Illustrator"],
-  // Analytics
   [/\btableau\b/i, "Tableau"],
   [/\bpower bi\b/i, "Power BI"],
   [/\bexcel\b/i, "Excel"],
-  // Mobile
   [/\bandroid\b/i, "Android"],
   [/\bios\b(?= |,|\n)/i, "iOS"],
   [/\bflutter\b/i, "Flutter"],
   [/\breact native\b/i, "React Native"],
   [/\bswiftui\b|\bswift ui\b/i, "SwiftUI"],
-  // Testing
   [/\bselenium\b/i, "Selenium"],
   [/\bjest\b/i, "Jest"],
   [/\bpytest\b/i, "Pytest"],
   [/\bjunit\b/i, "JUnit"],
   [/\bcypress\b/i, "Cypress"],
   [/\bplaywright\b/i, "Playwright"],
-  // Tools
   [/\bpostman\b/i, "Postman"],
   [/\bjira\b/i, "Jira"],
   [/\bagile\b/i, "Agile"],
@@ -194,27 +185,54 @@ const SKILL_PATTERNS: [RegExp, string][] = [
 ];
 
 function extractSkills(text: string): string[] {
-  const found = new Map<string, string>(); // label → normalised
+  const found = new Map<string, string>();
   for (const [re, label] of SKILL_PATTERNS) {
-    if (re.test(text)) {
-      found.set(label.toLowerCase(), label);
-    }
+    if (re.test(text)) found.set(label.toLowerCase(), label);
   }
   return [...found.values()];
 }
 
-// ── Section headings ──────────────────────────────────────────────────────────
+// ── Comma/pipe/bullet separated skills from a skills section ─────────────────
+function extractSkillsFromSection(section: string): string[] {
+  const lines = toLines(section).slice(1); // skip heading
+  const skills: string[] = [];
+
+  for (const line of lines) {
+    // Split by common delimiters
+    const parts = line
+      .split(/[,|•·\t]/)
+      .map((p) => p.replace(/^[\-\*\s]+/, "").trim())
+      .filter((p) => p.length >= 2 && p.length <= 40);
+
+    for (const part of parts) {
+      // Skip lines that look like section headings or dates
+      if (/^\d{4}/.test(part) || /^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i.test(part)) continue;
+      skills.push(part);
+    }
+  }
+
+  // Also run pattern matching on the whole section
+  const patternSkills = extractSkills(section);
+  return mergeSkills(skills, patternSkills);
+}
+
+// ── Section heading regexes ───────────────────────────────────────────────────
 const SEC = {
-  edu:  /\b(?:education|academic|qualification|degree)\b/i,
-  exp:  /\b(?:experience|employment|work history|career|professional background)\b/i,
-  proj: /\b(?:projects?|portfolio|personal projects?|academic projects?)\b/i,
-  skills: /\b(?:skills?|technical skills?|core competencies|technologies)\b/i,
-  summary: /\b(?:summary|objective|profile|about me|professional summary)\b/i,
+  edu:      /\b(?:education|academic(?:s)?|qualification|degree|university|college)\b/i,
+  exp:      /\b(?:experience|employment|work history|career|professional background|work experience)\b/i,
+  proj:     /\b(?:projects?|portfolio|personal projects?|academic projects?|key projects?)\b/i,
+  skills:   /\b(?:skills?|technical skills?|core competencies|technologies|competencies|proficiencies)\b/i,
+  summary:  /\b(?:summary|objective|profile|about me|professional summary|career objective|overview)\b/i,
+  certif:   /\b(?:certif(?:ications?|icates?)|credentials?|licenses?|accreditations?)\b/i,
+  langs:    /\b(?:languages?|language proficiency)\b/i,
+  achieve:  /\b(?:achievements?|awards?|honors?|accomplishments?|recognitions?)\b/i,
 };
+
+// Generic "stop at next section" pattern
+const NEXT_SEC = /\b(?:education|experience|skills?|projects?|certif|awards?|achieve|languages?|interests?|references?|publications?|volunteer|hobbies)\b/i;
 
 // ── Main parser ───────────────────────────────────────────────────────────────
 export function parseResume(rawText: string): ParsedResume {
-  // Normalise whitespace but keep line breaks
   const text = rawText.replace(/\r\n/g, "\n").replace(/[ \t]+/g, " ");
   const ls = toLines(text);
 
@@ -231,6 +249,10 @@ export function parseResume(rawText: string): ParsedResume {
     }
   }
 
+  // ── Email ─────────────────────────────────────────────────────────────────
+  const emailMatch = text.match(/[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}/);
+  const email = emailMatch ? clean(emailMatch[0]) : "";
+
   // ── Phone ─────────────────────────────────────────────────────────────────
   const phoneRe = /(?:\+?\d{1,3}[\s\-.]?)?(?:\(?\d{2,4}\)?[\s\-.]?)?\d{3,4}[\s\-.]?\d{4}/;
   const phoneMatch = text.match(phoneRe);
@@ -238,91 +260,81 @@ export function parseResume(rawText: string): ParsedResume {
 
   // ── Location ──────────────────────────────────────────────────────────────
   let location = "";
-  // Pattern: "City, State" or "City, Country"
   const locRe = /\b([A-Z][a-z]{2,}(?:\s[A-Z][a-z]+)*),\s*([A-Z][a-z]{2,}(?:\s[A-Z][a-z]+)*)\b/;
   const locMatch = text.match(locRe);
   if (locMatch) {
-    // Filter out false positives like "January, 2023"
     const months = /jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec/i;
     if (!months.test(locMatch[1])) location = locMatch[0];
   }
-  // Fallback: look for "Location:" label
   if (!location) {
-    const labelMatch = text.match(/location\s*[:\-]\s*([^\n,]{3,50})/i);
+    const labelMatch = text.match(/(?:address|location|city)\s*[:\-]\s*([^\n,]{3,60})/i);
     if (labelMatch) location = clean(labelMatch[1]);
   }
 
+  // ── LinkedIn ──────────────────────────────────────────────────────────────
+  let linkedin = "";
+  const liRe = /(?:linkedin\.com\/in\/|linkedin\.com\/pub\/)([A-Za-z0-9\-_%]+)/i;
+  const liMatch = text.match(liRe);
+  if (liMatch) {
+    linkedin = `https://linkedin.com/in/${liMatch[1]}`;
+  } else {
+    const liLabel = text.match(/linkedin\s*[:\-]\s*(https?:\/\/[^\s]+|[A-Za-z0-9\-_%]+)/i);
+    if (liLabel) linkedin = liLabel[1].startsWith("http") ? liLabel[1] : `https://linkedin.com/in/${liLabel[1]}`;
+  }
+
+  // ── GitHub ────────────────────────────────────────────────────────────────
+  let github = "";
+  const ghRe = /(?:github\.com\/)([A-Za-z0-9\-_]+)/i;
+  const ghMatch = text.match(ghRe);
+  if (ghMatch) {
+    github = `https://github.com/${ghMatch[1]}`;
+  } else {
+    const ghLabel = text.match(/github\s*[:\-]\s*(https?:\/\/[^\s]+|[A-Za-z0-9\-_]+)/i);
+    if (ghLabel) github = ghLabel[1].startsWith("http") ? ghLabel[1] : `https://github.com/${ghLabel[1]}`;
+  }
+
+  // ── Portfolio / Website ───────────────────────────────────────────────────
+  let portfolio = "";
+  // Match explicit portfolio/website label first
+  const portLabel = text.match(/(?:portfolio|website|web)\s*[:\-]\s*(https?:\/\/[^\s]+)/i);
+  if (portLabel) {
+    portfolio = portLabel[1];
+  } else {
+    // Find any https URL that's NOT linkedin or github
+    const urlMatches = [...text.matchAll(/https?:\/\/(?!linkedin\.com|github\.com)[^\s,;)>'"]{5,60}/gi)];
+    if (urlMatches.length > 0) portfolio = urlMatches[0][0];
+  }
+
   // ── Skills ────────────────────────────────────────────────────────────────
-  // First try the skills section, then full text
-  const skillsSection = extractSection(text, SEC.skills,
-    /\b(?:education|experience|projects?|work|employment|certif|award|achievement)\b/i);
-  const skillsText = skillsSection || text;
-  const skills = extractSkills(skillsText);
-
-  // ── Education ─────────────────────────────────────────────────────────────
-  let education = "";
-  const eduSection = extractSection(text, SEC.edu,
-    /\b(?:experience|skills?|projects?|work|employment|certif|award)\b/i);
-  if (eduSection) {
-    const eduLines = toLines(eduSection)
-      .slice(1)  // skip heading line
-      .filter((l) => l.length > 5 && !/^[•\-*]$/.test(l))
-      .slice(0, 3);
-    education = clean(eduLines.join(" · ")).slice(0, 200);
-  }
-  if (!education) {
-    const degRe = /(?:b\.?\s*tech|m\.?\s*tech|b\.?\s*e|m\.?\s*e|bsc|msc|mba|phd|b\.?sc|m\.?sc|bachelor|master|diploma)[^.\n]{0,100}/i;
-    const degMatch = text.match(degRe);
-    if (degMatch) education = clean(degMatch[0]).slice(0, 200);
+  const skillsSection = extractSection(text, SEC.skills, NEXT_SEC);
+  let skills: string[];
+  if (skillsSection) {
+    skills = extractSkillsFromSection(skillsSection);
+  } else {
+    skills = extractSkills(text);
   }
 
-  // ── Experience ────────────────────────────────────────────────────────────
-  let experience = "";
-  const expSection = extractSection(text, SEC.exp,
-    /\b(?:education|skills?|projects?|certif|award|achievement|interest)\b/i);
-  if (expSection) {
-    const expLines = toLines(expSection)
+  // ── Professional Summary / Bio ────────────────────────────────────────────
+  let bio = "";
+  const summarySection = extractSection(text, SEC.summary, NEXT_SEC);
+  if (summarySection) {
+    const summaryLines = toLines(summarySection)
       .slice(1)
-      .filter((l) => l.length > 8)
-      .slice(0, 4);
-    experience = clean(expLines.join(" ")).slice(0, 300);
-  }
-  // Fallback: look for year ranges as experience indicators
-  if (!experience) {
-    const yearRe = /(?:20\d{2}|19\d{2})\s*[-–]\s*(?:20\d{2}|present|current)/gi;
-    const yearMatches = [...text.matchAll(yearRe)];
-    if (yearMatches.length > 0) {
-      experience = `${yearMatches.length} role(s) detected`;
+      .filter((l) => l.length > 20);
+    if (summaryLines.length > 0) {
+      // Take up to 3 lines as the bio/summary
+      bio = summaryLines.slice(0, 3).join(" ").slice(0, 500);
     }
-  }
-
-  // ── Projects ──────────────────────────────────────────────────────────────
-  const projects: string[] = [];
-  const projSection = extractSection(text, SEC.proj,
-    /\b(?:education|skills?|experience|certif|award|achievement|interest)\b/i);
-  if (projSection) {
-    toLines(projSection)
-      .slice(1)
-      .filter((l) => {
-        if (l.length < 8 || l.length > 150) return false;
-        if (/^[•\-*|]$/.test(l)) return false;
-        // Skip lines that are just dates or URLs
-        if (/^https?:\/\//.test(l)) return false;
-        if (/^\d{4}/.test(l)) return false;
-        return true;
-      })
-      .slice(0, 5)
-      .forEach((l) => projects.push(clean(l.replace(/^[•\-*]\s*/, ""))));
   }
 
   // ── Headline ──────────────────────────────────────────────────────────────
   let headline = "";
-  // Check summary section first
-  const summarySection = extractSection(text, SEC.summary,
-    /\b(?:education|skills?|experience|projects?|work)\b/i);
-  if (summarySection) {
-    const summaryLines = toLines(summarySection).slice(1).filter((l) => l.length > 15);
-    if (summaryLines[0]) headline = summaryLines[0].slice(0, 120);
+  // If we have a summary, use its first sentence as headline
+  if (bio) {
+    const firstSentence = bio.split(/[.!?]/)[0];
+    if (firstSentence && firstSentence.length > 10 && firstSentence.length <= 120) {
+      headline = firstSentence.trim();
+    }
   }
   // Fallback: role title pattern
   if (!headline) {
@@ -332,19 +344,74 @@ export function parseResume(rawText: string): ParsedResume {
   }
   // Fallback: second non-trivial line
   if (!headline) {
-    const candidate = ls.find((l, i) => i > 0 && i < 5 && l.length > 10 && l.length < 100 &&
-      !l.includes("@") && !/^\d/.test(l) && !/resume|cv\b/i.test(l));
+    const candidate = ls.find((l, i) => i > 0 && i < 6 && l.length > 10 && l.length < 100 &&
+      !l.includes("@") && !/^\d/.test(l) && !/resume|cv\b/i.test(l) &&
+      !/^https?:\/\//.test(l));
     if (candidate) headline = candidate;
   }
 
+  // ── Education ─────────────────────────────────────────────────────────────
+  let education = "";
+  const eduSection = extractSection(text, SEC.edu, NEXT_SEC);
+  if (eduSection) {
+    const eduLines = toLines(eduSection)
+      .slice(1)
+      .filter((l) => l.length > 5 && !/^[•\-*]$/.test(l))
+      .slice(0, 4);
+    education = clean(eduLines.join(" · ")).slice(0, 250);
+  }
+  if (!education) {
+    const degRe = /(?:b\.?\s*tech|m\.?\s*tech|b\.?\s*e|m\.?\s*e|bsc|msc|mba|phd|b\.?sc|m\.?sc|bachelor|master|diploma)[^.\n]{0,120}/i;
+    const degMatch = text.match(degRe);
+    if (degMatch) education = clean(degMatch[0]).slice(0, 250);
+  }
+
+  // ── Experience ────────────────────────────────────────────────────────────
+  let experience = "";
+  const expSection = extractSection(text, SEC.exp, NEXT_SEC);
+  if (expSection) {
+    const expLines = toLines(expSection)
+      .slice(1)
+      .filter((l) => l.length > 8)
+      .slice(0, 6);
+    experience = clean(expLines.join(" ")).slice(0, 500);
+  }
+  if (!experience) {
+    const yearRe = /(?:20\d{2}|19\d{2})\s*[-–]\s*(?:20\d{2}|present|current)/gi;
+    const yearMatches = [...text.matchAll(yearRe)];
+    if (yearMatches.length > 0) experience = `${yearMatches.length} role(s) detected`;
+  }
+
+  // ── Projects ──────────────────────────────────────────────────────────────
+  const projects: string[] = [];
+  const projSection = extractSection(text, SEC.proj, NEXT_SEC);
+  if (projSection) {
+    toLines(projSection)
+      .slice(1)
+      .filter((l) => {
+        if (l.length < 8 || l.length > 200) return false;
+        if (/^[•\-*|]$/.test(l)) return false;
+        if (/^https?:\/\//.test(l)) return false;
+        if (/^\d{4}/.test(l)) return false;
+        return true;
+      })
+      .slice(0, 6)
+      .forEach((l) => projects.push(clean(l.replace(/^[•\-*]\s*/, ""))));
+  }
+
   return {
-    name:       clean(name),
-    skills:     mergeSkills([], skills),   // deduplicated + normalised
-    education:  clean(education),
+    name:      clean(name),
+    email:     clean(email),
+    phone:     clean(phone),
+    location:  clean(location),
+    headline:  clean(headline).slice(0, 150),
+    bio:       clean(bio),
+    skills:    mergeSkills([], skills),
+    education: clean(education),
     experience: clean(experience),
-    projects:   projects.map(clean).filter(Boolean),
-    headline:   clean(headline),
-    location:   clean(location),
-    phone:      clean(phone),
+    projects:  projects.map(clean).filter(Boolean),
+    linkedin:  clean(linkedin),
+    github:    clean(github),
+    portfolio: clean(portfolio),
   };
 }
